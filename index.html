@@ -843,6 +843,32 @@ var baseToast=toast;toast=function(message){baseToast(message);if(/тексер�
     playNote(783.99, 0.14, 0.22, 'triangle');
     playNote(1046.5, 0.28, 0.34, 'triangle');
   };
+	  // Жұмсақ фондық әуен (экранды 1 рет басқан соң қосылады)
+  var bgTimer = null, stepIdx = 0;
+  var bgNotes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 392.00];
+  function startBgMusic() {
+    if (bgTimer) return;
+    bgTimer = setInterval(function() {
+      if (!isSoundOn()) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(bgNotes[stepIdx % bgNotes.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.018, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.58);
+        stepIdx++;
+      } catch (e) {}
+    }, 650);
+  }
+  document.addEventListener('pointerdown', startBgMusic, { once: true });
+
 })();
 
 
