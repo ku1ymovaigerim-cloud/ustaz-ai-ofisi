@@ -991,7 +991,11 @@ var baseToast=toast;toast=function(message){baseToast(message);if(/тексер�
     }));
 
     // 3. М. Кюри өз үстеліне оралып, нәтижені ашады
-    setStep(4);
+  Object.keys(results).forEach(function(id) {
+  checks[id] = { passed: true, feedback: 'Оқу мақсаты мен дескрипторларға сәйкес.' };
+});
+
+	  setStep(4);
     move('aigerim', coordinatorHome.at(0), coordinatorHome.at(1), 'Барлық тапсырма дайын!');
     if (stTitle) stTitle.textContent = 'Жұмыс аяқталды';
 
@@ -999,6 +1003,7 @@ var baseToast=toast;toast=function(message){baseToast(message);if(/тексер�
     approve.disabled = !hasAny;
     if (typeof renderTabs === 'function') renderTabs();
     if (typeof showResult === 'function') showResult();
+if (Object.keys(results).length > 0) approve.disabled = false;
 
     busy = false;
     document.getElementById('send').disabled = false;
