@@ -1044,6 +1044,11 @@ if (Object.keys(results).length > 0) approve.disabled = false;
   layoutFix.textContent = '.drawer{top:8px!important;bottom:76px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}.drawer-head{padding:10px 16px!important}.progress{padding:8px 16px!important}.work-log{padding:6px 14px!important}.work-log ol{max-height:42px!important}.drawer .content{flex:1 1 auto!important;min-height:90px!important;overflow-y:auto!important}.review-again{padding:6px!important;margin:4px 14px!important}.export-hint{padding:5px 14px!important;font-size:12px!important}.drawer-foot{flex-shrink:0!important;padding:10px 16px!important}';
   document.head.appendChild(layoutFix);
 })();
+(function(){
+  var finalLayout = document.createElement('style');
+  finalLayout.textContent = '#drawer{top:10px!important;bottom:78px!important;height:calc(100vh - 88px)!important;max-height:calc(100vh - 88px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}#drawer .drawer-head{padding:8px 16px!important;flex-shrink:0!important}#drawer .progress{padding:6px 16px!important;flex-shrink:0!important}#drawer .work-log{padding:5px 14px!important;flex-shrink:0!important}#drawer .work-log ol{max-height:36px!important}#drawer #tabs{padding:6px 14px!important;flex-shrink:0!important}#drawer #content{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;padding:12px 16px!important}#drawer .review-again{padding:5px!important;margin:3px 14px!important;flex-shrink:0!important}#drawer .export-hint{padding:4px 14px!important;font-size:12px!important;flex-shrink:0!important}#drawer .drawer-foot{padding:8px 16px!important;flex-shrink:0!important;background:#242f2c!important}';
+  document.head.appendChild(finalLayout);
+})();
 
 </script>
 </body></html>
