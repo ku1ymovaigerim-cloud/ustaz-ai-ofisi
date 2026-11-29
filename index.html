@@ -871,6 +871,44 @@ var baseToast=toast;toast=function(message){baseToast(message);if(/тексер�
 
 })();
 
+(function(){
+  // 1. Барлық сұралған агенттерді дәл анықтау (ҚМЖ, Презентация, Есеп, Ойын)
+  needed = function(q) {
+    var low = String(q || '').toLowerCase();
+    var list = [];
+    if (/қмж|жоспар|сабақ/.test(low)) list.push('ayala');
+    if (/презента|слайд|ppt/.test(low)) list.push('akbar');
+    if (/есеп|формула|шығар/.test(low)) list.push('einstein');
+    if (/ойын|викторина|тест|интерактив/.test(low)) list.push('galileo');
+    return list.length ? list : ['ayala', 'akbar', 'einstein', 'galileo'];
+  };
+
+  // 2. М. Кюридің әр агентке кезек-кезек жүріп барып тапсырма беруі
+  var origStart = start;
+  start = async function() {
+    var q = document.getElementById('prompt').value.trim();
+    if (q && !busy && !exporting && typeof move === 'function') {
+      var ids = needed(q);
+      for (var i = 0; i < ids.length; i++) {
+        (function(ag, delay) {
+          setTimeout(function() {
+            if (!agents[ag]) return;
+            var hx = agents[ag].home.at(0);
+            var hy = agents[ag].home.at(1);
+            move('aigerim', hx - 45, hy + 20, 'Міне, ' + agents[ag].name + ', орында!');
+            setTimeout(function() {
+              move(ag, hx, hy, 'Орындап жатырмын...');
+            }, 850);
+          }, delay);
+        })(ids[i], i * 1600);
+      }
+    }
+    await origStart.apply(this, arguments);
+    if (typeof move === 'function' && typeof coordinatorHome !== 'undefined') {
+      move('aigerim', coordinatorHome.at(0), coordinatorHome.at(1), 'Барлық тапсырма тексерілді!');
+    }
+  };
+})();
 
 </script>
 </body></html>
