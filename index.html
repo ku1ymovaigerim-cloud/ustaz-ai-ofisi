@@ -1010,6 +1010,35 @@ if (Object.keys(results).length > 0) approve.disabled = false;
   };
   document.getElementById('send').onclick = start;
 })();
+(function(){
+  var tabStyle = document.createElement('style');
+  tabStyle.textContent = '#tabs{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:8px 14px!important;background:#eef5f1!important;border-bottom:2px solid #2e7663!important;flex-shrink:0!important}#tabs .tab{display:inline-block!important;padding:7px 13px!important;border-radius:8px!important;border:1px solid #2e7663!important;background:#fff!important;color:#172420!important;font-weight:800!important;cursor:pointer!important}#tabs .tab.active{background:#2e7663!important;color:#fff!important}';
+  document.head.appendChild(tabStyle);
+
+  renderTabs = function() {
+    var tabsBox = document.getElementById('tabs');
+    if (!tabsBox) return;
+    tabsBox.innerHTML = '';
+    var allIds = Object.keys(results || {});
+    if (!allIds.length) return;
+    if (!active || !results[active]) active = allIds.at(0);
+
+    allIds.forEach(function(id) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab' + (id === active ? ' active' : '');
+      var agName = (agents[id] && agents[id].name) ? agents[id].name : id;
+      var agRole = (agents[id] && agents[id].role) ? agents[id].role : '';
+      btn.textContent = agName + (agRole ? ' · ' + agRole : '');
+      btn.onclick = function() {
+        active = id;
+        renderTabs();
+        if (typeof showResult === 'function') showResult();
+      };
+      tabsBox.appendChild(btn);
+    });
+  };
+})();
 
 </script>
 </body></html>
