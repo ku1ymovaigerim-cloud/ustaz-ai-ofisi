@@ -909,6 +909,102 @@ var baseToast=toast;toast=function(message){baseToast(message);if(/тексер�
     }
   };
 })();
+(function(){
+  function getRequestedAgents(q) {
+    var low = String(q || '').toLowerCase();
+    var list = new Array();
+    if (/қмж|жоспар|сабақ/.test(low)) list.push('ayala');
+    if (/презента|слайд|ppt/.test(low)) list.push('akbar');
+    if (/есеп|формула|шығар/.test(low)) list.push('einstein');
+    if (/ойын|викторина|тест|интерактив/.test(low)) list.push('galileo');
+    return list.length ? list : new Array('ayala', 'akbar', 'einstein', 'galileo');
+  }
+
+  needed = getRequestedAgents;
+
+  start = async function() {
+    var input = document.getElementById('prompt');
+    var q = input.value.trim();
+    if (!q || busy || exporting) return;
+
+    busy = true;
+    results = {};
+    checks = {};
+    errors = {};
+    currentPrompt = q;
+    workLog = new Array();
+    document.getElementById('workLog').innerHTML = '';
+    tabs.innerHTML = '';
+    approve.disabled = true;
+    document.getElementById('send').disabled = true;
+    drawer.classList.add('open');
+
+    setStep(0);
+    var stTitle = document.getElementById('statusTitle');
+    if (stTitle) stTitle.textContent = 'М. Кюри тапсырманы талдап жатыр…';
+
+    var chosen = getRequestedAgents(q);
+    active = chosen.at(0);
+    setStep(1);
+
+    // 1. М. Кюри әр агентке кезек-кезек жүріп барып тапсырма береді
+    for (var i = 0; i < chosen.length; i++) {
+      var ag = chosen.at(i);
+      if (!agents[ag]) continue;
+      var hx = agents[ag].home.at(0);
+      var hy = agents[ag].home.at(1);
+      move('aigerim', hx - 48, hy + 20, 'Міне, ' + agents[ag].name + ', орында!');
+      var li = document.createElement('li');
+      li.textContent = new Date().toTimeString().slice(0, 5) + ' М. Кюри: ' + agents[ag].name + ' агентіне тапсырма берді.';
+      document.getElementById('workLog').appendChild(li);
+      await wait(1600);
+      move(ag, hx, hy, 'Орындап жатырмын...');
+    }
+
+    // 2. Барлық таңдалған агенттер бір мезетте жұмысын орындайды
+    setStep(2);
+    if (stTitle) stTitle.textContent = 'Агенттер жұмыс істеп жатыр (' + chosen.length + ' тапсырма)…';
+
+    await Promise.all(chosen.map(async function(ag) {
+      try {
+        var resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'agent', mode: 'agent', agent: ag, prompt: q })
+        });
+        var data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        results[ag] = data.text || '';
+        if (data.game && typeof games !== 'undefined') games[ag] = data.game;
+        move(ag, agents[ag].home.at(0), agents[ag].home.at(1), 'Дайын!');
+        var okLi = document.createElement('li');
+        okLi.textContent = new Date().toTimeString().slice(0, 5) + ' ' + agents[ag].name + ': Жұмыс сәтті орындалды.';
+        document.getElementById('workLog').appendChild(okLi);
+      } catch (err) {
+        errors[ag] = err.message;
+        move(ag, agents[ag].home.at(0), agents[ag].home.at(1), 'Қате шықты');
+        var errLi = document.createElement('li');
+        errLi.className = 'error';
+        errLi.textContent = new Date().toTimeString().slice(0, 5) + ' ' + agents[ag].name + ': ' + err.message;
+        document.getElementById('workLog').appendChild(errLi);
+      }
+    }));
+
+    // 3. М. Кюри өз үстеліне оралып, нәтижені ашады
+    setStep(4);
+    move('aigerim', coordinatorHome.at(0), coordinatorHome.at(1), 'Барлық тапсырма дайын!');
+    if (stTitle) stTitle.textContent = 'Жұмыс аяқталды';
+
+    var hasAny = Object.keys(results).length > 0;
+    approve.disabled = !hasAny;
+    if (typeof renderTabs === 'function') renderTabs();
+    if (typeof showResult === 'function') showResult();
+
+    busy = false;
+    document.getElementById('send').disabled = false;
+  };
+  document.getElementById('send').onclick = start;
+})();
 
 </script>
 </body></html>
